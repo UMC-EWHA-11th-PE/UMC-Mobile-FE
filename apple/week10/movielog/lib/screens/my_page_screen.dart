@@ -42,7 +42,8 @@ class MyPageScreen extends StatelessWidget {
         ),
         trailing: const Row(
           mainAxisSize: MainAxisSize.min,
-          children: [_AboutButton(), SizedBox(width: 4), _LogoutButton()],
+          // ⓘ 아이콘 오른쪽 끝 ~ 로그아웃 글자 사이 약 26 (W10 시안)
+          children: [_AboutButton(), SizedBox(width: 10), _LogoutButton()],
         ),
       ),
       // 메인 컨텐츠 — padding 24 / 16, 섹션 사이 gap 32

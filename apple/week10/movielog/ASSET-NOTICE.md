@@ -35,4 +35,5 @@
 ## App Icon
 
 - Files: `assets/icon/app_icon.png`, `assets/icon/app_icon_foreground.png`
-- Source: the MovieLog Logo above (`movielog_logo.svg`) placed on a 1024 x 1024 canvas — background `#FAF9F5` for the icon, transparent for the adaptive foreground
+- Source: the MovieLog Logo above (`movielog_logo.svg`) with the "MovieLog" wordmark below it (Manrope 600, `#1D1B20`) on a 1024 x 1024 canvas — background `#FAF9F5` for the icon, transparent for the adaptive foreground (kept inside the 66% safe zone)
+- The native splash uses `app_icon.png` as is.

@@ -94,9 +94,12 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    String location(WidgetTester tester) => appRouter(
-      tester,
-    ).routerDelegate.currentConfiguration.last.matchedLocation;
+    String location(WidgetTester tester) =>
+        appRouter(tester)
+            .routerDelegate
+            .currentConfiguration
+            .last
+            .matchedLocation;
 
     Future<void> openAbout(WidgetTester tester) async {
       await tester.tap(find.byTooltip('앱 정보'));
@@ -126,7 +129,7 @@ void main() {
       expect(find.text('영화 정보 · TMDB'), findsOneWidget);
       expect(find.text(AboutScreen.tmdbNotice), findsOneWidget);
       expect(find.bySemanticsLabel('TMDB 로고'), findsOneWidget);
-      expect(find.text('https://www.themoviedb.org'), findsOneWidget);
+      expect(find.text('영화 데이터·이미지 출처를 확인합니다.'), findsOneWidget);
     });
 
     testWidgets('라이선스 버튼은 Flutter 라이선스 페이지를 연다', (tester) async {

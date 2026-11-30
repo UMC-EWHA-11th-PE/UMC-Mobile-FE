@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import 'app_text_styles.dart';
 
 /// Figma Design System을 Flutter Theme로 옮긴 결과입니다.
 /// MaterialApp의 theme에 AppTheme.light를 연결해서 사용합니다.
@@ -229,80 +230,17 @@ class AppTheme {
         onSecondaryContainer: AppColors.navSelected,
       );
 
-  /// Figma Typography를 그대로 옮긴 TextTheme입니다.
-  /// height는 line-height / font-size로 계산합니다.
+  /// Figma Typography를 옮긴 TextTheme입니다. 값은 [AppTextStyles] 한 곳에서 정의합니다.
   static const TextTheme _textTheme = TextTheme(
-    // 홈 인사말·배너 제목, 영화 상세 제목 — Manrope 500 / 28 / 36 / 0
-    headlineMedium: TextStyle(
-      fontSize: 28,
-      height: 36 / 28,
-      letterSpacing: 0,
-      fontWeight: FontWeight.w500,
-      color: AppColors.onSurface,
-    ),
-    // 회원가입 (헤더 제목) — Manrope 500 / 22 / 28 / 0
-    titleLarge: TextStyle(
-      fontSize: 22,
-      height: 28 / 22,
-      letterSpacing: 0,
-      fontWeight: FontWeight.w500,
-      color: AppColors.onSurface,
-    ),
-    // 라벨, 약관 문구, 버튼, 환영 문구 — Manrope 500 / 16 / 24 / 0
-    titleMedium: TextStyle(
-      fontSize: 16,
-      height: 24 / 16,
-      letterSpacing: 0,
-      fontWeight: FontWeight.w500,
-      color: AppColors.onSurface,
-    ),
-    // 영화 상세 장르 칩·하단 버튼 — Manrope 500 / 14 / 20 / 0.1
-    titleSmall: TextStyle(
-      fontSize: 14,
-      height: 20 / 14,
-      letterSpacing: 0.1,
-      fontWeight: FontWeight.w500,
-      color: AppColors.onSurface,
-    ),
-    // 입력 텍스트 — Manrope 400 / 16 / 24 / 0
-    bodyLarge: TextStyle(
-      fontSize: 16,
-      height: 24 / 16,
-      letterSpacing: 0,
-      fontWeight: FontWeight.w400,
-      color: AppColors.inputText,
-    ),
-    // 영화 상세 연도·장르·러닝타임, 별점 참여 수 — Manrope 400 / 14 / 20 / 0.25
-    bodyMedium: TextStyle(
-      fontSize: 14,
-      height: 20 / 14,
-      letterSpacing: 0.25,
-      fontWeight: FontWeight.w400,
-      color: AppColors.onSurface,
-    ),
-    // 오류 안내 문구 — Manrope 500 / 12 / 16
-    bodySmall: TextStyle(
-      fontSize: 12,
-      height: 16 / 12,
-      letterSpacing: 0,
-      fontWeight: FontWeight.w500,
-      color: AppColors.onSurfaceVariant,
-    ),
-    // 시작 화면 FLUTTER 1주차 — Manrope 500 / 11 / 16 / 0.55 (1주차)
-    labelSmall: TextStyle(
-      fontSize: 11,
-      height: 16 / 11,
-      letterSpacing: 0.55,
-      fontWeight: FontWeight.w500,
-      color: AppColors.onSurfaceVariant,
-    ),
-    // 가입하기 — Manrope 500 / 16 / 24 / 0
-    labelLarge: TextStyle(
-      fontSize: 16,
-      height: 24 / 16,
-      letterSpacing: 0,
-      fontWeight: FontWeight.w500,
-    ),
+    headlineMedium: AppTextStyles.headlineMedium,
+    titleLarge: AppTextStyles.titleLarge,
+    titleMedium: AppTextStyles.titleMedium,
+    titleSmall: AppTextStyles.titleSmall,
+    bodyLarge: AppTextStyles.bodyLarge,
+    bodyMedium: AppTextStyles.bodyMedium,
+    bodySmall: AppTextStyles.bodySmall,
+    labelSmall: AppTextStyles.labelSmall,
+    labelLarge: AppTextStyles.labelLarge,
   );
 
   static ThemeData get light {

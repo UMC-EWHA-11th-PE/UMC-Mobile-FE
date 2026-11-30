@@ -115,7 +115,8 @@ flutter:
   # see https://flutter.dev/to/font-from-package
 
 # 10주차 — 앱 아이콘 생성 설정 (dart run flutter_launcher_icons)
-# 원본은 기존 MovieLog 로고(assets/logos/movielog_logo.svg)를 1024 x 1024로 옮긴 이미지입니다.
+# 원본은 Figma "W10 MovieLog 앱 아이콘 목표"대로 기존 MovieLog 로고(movielog_logo.svg) 아래에
+# MovieLog 글자(Manrope 600, #1D1B20)를 둔 1024 x 1024 이미지입니다.
 flutter_launcher_icons:
   android: true
   ios: true

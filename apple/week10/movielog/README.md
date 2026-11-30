@@ -1,8 +1,113 @@
-# MovieLog — 9주차 (v8 즐겨찾기 · 더 보기 · 검색)
+# MovieLog — 10주차 (릴리스 준비 · Android 릴리스 APK)
 
-8주차 v7 API는 v8에서도 계약이 같아 경로의 `/v7`만 `/v8`로 바꿨습니다.
+10주차는 새 기능 대신, 1~9주차 기능이 **설치 파일(release) 안에서도 똑같이 동작하는지** 확인했습니다.
+공개 출시가 아니며, `https://workbook.devnoco.com`은 학습용 참조 서버로만 사용합니다.
+
+## 10주차에 한 것
+
+| 항목 | 내용 |
+| --- | --- |
+| 앱 아이콘 | `flutter_launcher_icons`(dev) — 원본 `assets/icon/app_icon.png`(로고 + MovieLog 글자, Figma 앱 아이콘 목표), Android 어댑티브 아이콘 포함 |
+| 네이티브 Splash | `flutter_native_splash`(dev) — 배경 `#FAF9F5`, 가운데 이미지는 앱 아이콘 그대로. Android 12+는 런처 아이콘 표시 |
+| 앱 정보 화면 | `/my/about` (하단 탭 없이 push), 마이페이지 헤더 ⓘ → 버전(`package_info_plus`), TMDB 공식 로고와 출처 문구, 라이선스 |
+| 글자 스타일 | 1주차 textTheme 값을 `lib/theme/app_text_styles.dart`(`AppTextStyles`)로 분리하고 `AppTheme`이 그 값을 사용. 앱 정보 화면은 `TextStyle`을 새로 만들지 않고 `AppTextStyles` + `copyWith`만 사용 |
+| 앱 정보 | 이름 `MovieLog`, 버전 `1.0.0+1`, Android `applicationId` / iOS Bundle ID `com.makeus.movielog.app`, `namespace` `com.makeus.movielog` |
+| 권한 | `AndroidManifest.xml`(main)에 `INTERNET` 추가 — debug·profile에만 있어 release에서 API가 실패하는 문제 예방 |
+| 서명 | `android/key.properties`의 upload keystore로 release 서명(파일이 없으면 debug 키 + 빌드 경고). keystore는 프로젝트 밖에 보관 |
+| 민감정보 | `.env`, `key.properties`, `*.jks`, `*.keystore`, `*.p8`, `*.p12`, `*.mobileprovision`은 Git 제외 |
+
+> `.env`는 Git에 올라가지 않을 뿐 **APK 안에는 그대로 들어갑니다.** `unzip -p app-release.apk assets/flutter_assets/.env`로 꺼낼 수 있음을 확인했습니다(값은 기록하지 않음).
+> TMDB Read Access Token은 읽기 전용이라 학습용으로 포함했지만, 실제 서비스에서는 서버(Proxy)를 거쳐야 합니다. APK를 공유하면 토큰도 함께 전달됩니다.
+
+## 10주차 검증 기록
+
+`빌드 성공 / 설치 성공 / 실행 성공 / 기능 검증 성공`을 나눠 적고, 확인하지 않은 것은 `미검증`으로 둡니다.
+
+### 자동 검증 (2026-11-30)
+
+| 명령 | 결과 |
+| --- | --- |
+| `flutter clean` → `flutter pub get` | 성공 |
+| `flutter analyze` | No issues found |
+| `flutter test` | 297개 통과 (10주차 About 테스트 7개 포함) |
+
+> Smoke Test 뒤에 `AppTextStyles`를 분리해 release APK를 다시 빌드했습니다. analyze·test 통과, 같은 upload 키 지문, 로그인 화면 글자 모양이 분리 전과 같은 것을 확인했습니다.
+
+### 릴리스 빌드 (Android)
+
+| 산출물 | 결과 |
+| --- | --- |
+| `flutter build apk --release` → `app-release.apk` (58.2MB) | 빌드 성공 |
+| `--split-per-abi` → armeabi-v7a 19.3MB / arm64-v8a 21.8MB / x86_64 23.3MB | 빌드 성공 |
+| `flutter build appbundle --release` → `app-release.aab` (56.6MB) | 빌드 성공 (Play 업로드는 하지 않음) |
+| `apksigner verify --verbose --print-certs` | v2 서명 검증 통과, 서명자 1명 |
+| APK 인증서 SHA-256 ↔ `keytool -list -v`(upload keystore) SHA256 | **일치** — `F1:4A:12:B1:…:DC:11:E2` (debug 키 아님) |
+| `aapt2 dump badging` | `com.makeus.movielog.app`, versionName `1.0.0`, versionCode `1`, label `MovieLog`, `INTERNET` 권한 |
+
+### 설치·실행 (Android 에뮬레이터, Android 17 / API 37, release APK)
+
+| 단계 | 결과 | 근거 |
+| --- | --- | --- |
+| `adb install -r app-release.apk` | 설치 성공 | `Success`, 앱 서랍에 MovieLog 아이콘·이름 |
+| 홈 화면 아이콘으로 실행 | 실행 성공 | 네이티브 Splash 후 첫 화면 표시, 크래시 없음 |
+
+### 릴리스 Smoke Test (12단계)
+
+| # | 단계 | 결과 | 확인 내용 |
+| --- | --- | --- | --- |
+| 1 | 앱 시작 | 성공 | 홈 화면 아이콘(launcher intent)으로 실행 |
+| 2 | 네이티브 Splash → W8 세션 Splash 구분 | 성공 | 로그인 상태 재시작: 아이콘 Splash → "FLUTTER 8주차" 세션 Splash(스피너) → 홈 |
+| 3 | 로그인 화면 또는 홈 진입 | 성공 | 로그아웃 상태 → 로그인 화면, 로그인 상태 → 홈 |
+| 4 | 로그인 성공 | 성공 | 실제 v8 서버 로그인, 재시작 시 세션 복원 |
+| 5 | 홈 인기 영화 5개 | 성공 | 1~5위 포스터·제목·평점 |
+| 6 | 영화 목록 / 검색 조회 | 성공 | 영화 탭 TMDB 목록, `/movies/search`에서 "Iron" 검색 결과 |
+| 7 | 영화 상세 진입 | 성공 | 검색 결과 → 상세(포스터·제목·북마크) |
+| 8 | 즐겨찾기 등록·해제 | 성공 | "즐겨찾기에 추가했습니다." → "즐겨찾기를 해제했습니다." |
+| 9 | 마이페이지 → 내 즐겨찾기 | 성공 | 등록한 영화 표시, 해제 후 돌아오면 빈 상태 안내 |
+| 10 | About에서 TMDB 출처 | 성공 | `버전 1.0.0 (1)`, TMDB 로고·출처 문구, 라이선스 페이지 열림 |
+| 11 | 로그아웃 | 성공 | 로그인 화면으로 이동 |
+| 12 | 보호 화면 접근 차단 | 성공 | 로그아웃 뒤 뒤로가기로 이전 화면에 돌아가지 않음(앱 종료), 재실행해도 로그인 화면 |
+
+### 주차별 release 확인 범위
+
+| 주차 | 결과 |
+| --- | --- |
+| 1주차 Theme·폰트·asset | 성공 — Manrope, 로고, 포스터 표시 |
+| 3주차 라우팅·탭·상세 | 성공 — 탭 이동, 상세 진입·뒤로가기 |
+| 5주차 `.env`·TMDB·`INTERNET` | 성공 — release에서 TMDB 조회 |
+| 8주차 로그인·세션 복원·로그아웃 | 성공 |
+| 9주차 즐겨찾기·검색 | 성공 |
+| 2주차 Form 입력·키보드·overflow | 미검증 (release에서 따로 보지 않음) |
+| 4주차 저장값 유지(장르 등) | 미검증 |
+| 6·7주차 중복 확인·평점 CRUD | 미검증 |
+| 9주차 "더 보기" 페이지네이션·계정 전환 | 미검증 (자동 테스트로만 확인) |
+
+### 범위 밖 / 미검증
+
+| 항목 | 상태 | 이유 |
+| --- | --- | --- |
+| Android 실기기 | 미검증 | 에뮬레이터로만 확인 |
+| Android 11 이하 Splash(`launch_background`) | 미검증 | API 37 에뮬레이터만 사용 |
+| iOS 무서명 릴리스 빌드 (`flutter build ios --release --no-codesign`) | 빌드 성공 | Bundle ID `com.makeus.movielog.app`, 이름 `MovieLog`, `1.0.0 (1)` 확인 |
+| iOS 시뮬레이터 실행 | 미검증 | Challenge — 이번에 실행하지 않음 |
+| iOS 배포용 IPA·TestFlight | 미검증 | 유료 Apple Developer Program 없음 |
+| Play Console 내부 테스트 | 미검증 | 개발자 계정 없음 |
+
+### 트러블슈팅
+
+| 문제 | 원인 | 해결 |
+| --- | --- | --- |
+| release만 `:app:compressReleaseAssets` 실패 — `File name too long` | `assets/images/posters/`에 이름이 252자인 이미지. Gradle이 `.png.jar`를 붙이면 macOS 파일 이름 한도(255바이트) 초과. debug에는 이 단계가 없어 9주차까지 드러나지 않음 | 코드에서 쓰지 않는 파일이라 삭제 |
+| 첫 release 빌드가 19분 | NDK 28.2, SDK Platform 36, CMake를 Gradle이 자동 설치 | 두 번째 빌드부터 약 2분 |
+| `flutter_native_splash:create`가 `web/index.html`까지 수정 | 패키지 기본값이 web 포함 | `web: false` |
+| 어댑티브 아이콘 로고가 너무 작음 | 패키지가 전경에 16% inset을 추가 | 전경 이미지에 여백이 있어 `adaptive_icon_foreground_inset: 0` |
+| `pub get` 뒤 iOS `Podfile`·xcconfig Pods include 생성 | 프로젝트는 SwiftPM 사용 | 생성된 파일을 되돌림 |
+
+---
 
 ## 9주차에 추가한 것
+
+8주차 v7 API는 v8에서도 계약이 같아 경로의 `/v7`만 `/v8`로 바꿨습니다.
 
 ### 즐겨찾기 (`/v8/favorites`, 모두 JWT 보호 요청)
 
