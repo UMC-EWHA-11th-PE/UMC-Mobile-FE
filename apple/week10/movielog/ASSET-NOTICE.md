@@ -25,3 +25,14 @@
 - Source screen: `MovieLog Clapperboard Icon`
 - Stitch Screen ID: `730f8c1076fa4a09bf744c472079a1b1`
 - Files: `assets/logos/movielog_logo.svg`, `assets/logos/movielog_logo.png`
+
+## TMDB Logo
+
+- Source: https://www.themoviedb.org/about/logos-attribution (official `blue_short` SVG)
+- File: `assets/logos/tmdb_logo.png` — rendered to PNG (1200 x 156) without changing color, ratio, or orientation
+- Use: attribution on the About screen with the notice "This product uses the TMDB API but is not endorsed or certified by TMDB."
+
+## App Icon
+
+- Files: `assets/icon/app_icon.png`, `assets/icon/app_icon_foreground.png`
+- Source: the MovieLog Logo above (`movielog_logo.svg`) placed on a 1024 x 1024 canvas — background `#FAF9F5` for the icon, transparent for the adaptive foreground

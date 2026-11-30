@@ -4,12 +4,14 @@ import 'package:provider/provider.dart';
 
 import '../core/session/session_guard.dart';
 import '../data/models/tmdb_movie_dto.dart';
+import '../data/services/app_info_service.dart';
 import '../data/services/favorite_api_service.dart';
 import '../data/services/member_api_service.dart';
 import '../data/services/sign_up_service.dart';
 import '../data/services/rating_api_service.dart';
 import '../data/services/tmdb_movie_service.dart';
 import '../models/movie_detail.dart';
+import '../screens/about_screen.dart';
 import '../screens/edit_profile_screen.dart';
 import '../screens/favorites_screen.dart';
 import '../screens/home_screen.dart';
@@ -23,6 +25,7 @@ import '../screens/login_screen.dart';
 import '../screens/register_screen.dart';
 import '../screens/splash_screen.dart';
 import '../theme/app_theme.dart';
+import '../view_models/about_view_model.dart';
 import '../view_models/auth_view_model.dart';
 import '../view_models/edit_profile_view_model.dart';
 import '../view_models/favorite_detail_view_model.dart';
@@ -204,6 +207,16 @@ class AppRouter {
               path: '/my',
               builder: (context, state) => const MyPageScreen(),
               routes: [
+                // 앱 정보 (최종 경로 /my/about) — 10주차
+                // 하단 탭 없이 위에 띄웁니다. 로그인 상태와 관계없는 정보라 member를 기다리지 않습니다.
+                GoRoute(
+                  path: 'about',
+                  parentNavigatorKey: rootNavigatorKey,
+                  builder: (context, state) => ChangeNotifierProvider(
+                    create: (_) => AboutViewModel(AppInfoService())..load(),
+                    child: const AboutScreen(),
+                  ),
+                ),
                 // 프로필 수정 (최종 경로 /my/profile/edit) — 하단 탭 없이 위에 띄웁니다.
                 // 마이페이지 수정 버튼은 member가 있을 때만 켜지지만, 직접 접근에 대비해
                 // 내 정보가 아직 없으면 불러오기·다시 시도 화면을 먼저 보여줍니다.

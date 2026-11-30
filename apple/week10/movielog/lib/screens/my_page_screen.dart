@@ -9,14 +9,17 @@ import '../view_models/auth_view_model.dart';
 import '../view_models/learning_member_session.dart';
 import '../widgets/app_header.dart';
 import '../widgets/tag_chip.dart';
+import 'about_screen.dart';
 
 /// 마이 탭 — 1주차 W1-01 내 프로필 화면을 가져왔습니다.
 ///
 /// 8주차(W8-06) — 닉네임·이메일은 `/members/me`로 받은 [AuthViewModel.member]를 보여주고,
 /// 헤더 오른쪽에 로그아웃 버튼을 둡니다. 통계·선호 장르는 아직 학습용 고정 값입니다.
 ///
+/// 10주차 — 로그아웃 왼쪽에 앱 정보(ⓘ) 버튼을 두어 `/my/about`으로 이동합니다.
+///
 /// 화면은 의미 단위로 나뉩니다.
-/// - [AppHeader] 내 프로필, 로그아웃 버튼
+/// - [AppHeader] 내 프로필, 앱 정보·로그아웃 버튼
 /// - [_ProfileHeader] 프로필 사진, 닉네임, 이메일, 프로필 수정 버튼
 /// - [_ProfileStats] 본 영화·평점·즐겨찾기 통계
 /// - [_FavoriteGenres] 선호하는 장르
@@ -37,7 +40,10 @@ class MyPageScreen extends StatelessWidget {
           fontWeight: FontWeight.w700,
           color: colors.primary,
         ),
-        trailing: const _LogoutButton(),
+        trailing: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [_AboutButton(), SizedBox(width: 4), _LogoutButton()],
+        ),
       ),
       // 메인 컨텐츠 — padding 24 / 16, 섹션 사이 gap 32
       body: const SingleChildScrollView(
@@ -177,6 +183,25 @@ class _MemberSummary extends StatelessWidget {
           style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
         ),
       ],
+    );
+  }
+}
+
+/// 헤더 앱 정보 버튼 — 로그아웃 왼쪽, 40 x 40, 아이콘 #6750A4 (W10)
+///
+/// 앱 정보는 로그인 상태와 관계없으므로 member를 기다리지 않고 항상 켭니다.
+class _AboutButton extends StatelessWidget {
+  const _AboutButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: '앱 정보',
+      color: Theme.of(context).colorScheme.primary,
+      icon: const Icon(Icons.info_outline),
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+      onPressed: () => context.push(AboutScreen.routePath),
     );
   }
 }
