@@ -49,3 +49,11 @@ app.*.map.json
 
 # TMDB 환경변수
 .env
+
+# 10주차 — 서명키·인증서는 Git에 올리지 않습니다. (android/.gitignore에도 있지만 프로젝트 전체에 한 번 더 막습니다.)
+key.properties
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
