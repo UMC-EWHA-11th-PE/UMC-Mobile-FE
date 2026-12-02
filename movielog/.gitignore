@@ -43,3 +43,9 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# 10주차: 개인 토큰·서명키는 Git에 올리지 않습니다.
+.env
+android/key.properties
+*.jks
+*.keystore

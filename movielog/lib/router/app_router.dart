@@ -4,10 +4,12 @@ import 'package:provider/provider.dart';
 
 import '../core/session/session_guard.dart';
 import '../data/models/tmdb_movie_dto.dart';
+import '../data/services/app_info_service.dart';
 import '../data/services/auth_api_service.dart';
 import '../data/services/favorite_api_service.dart';
 import '../data/services/member_api_service.dart';
 import '../data/services/tmdb_movie_service.dart';
+import '../screens/about_screen.dart';
 import '../screens/edit_profile_screen.dart';
 import '../screens/favorites_screen.dart';
 import '../screens/home_screen.dart';
@@ -19,6 +21,7 @@ import '../screens/movie_search_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/sign_up_screen.dart';
 import '../screens/splash_screen.dart';
+import '../view_models/about_view_model.dart';
 import '../view_models/auth_view_model.dart';
 import '../view_models/edit_profile_view_model.dart';
 import '../view_models/favorite_detail_view_model.dart';
@@ -119,6 +122,15 @@ class AppRouter {
               path: '/my',
               builder: (context, state) => const ProfileScreen(),
               routes: [
+                // 10주차: 앱 정보 화면 (/my/about). 하단 탭바를 가립니다.
+                GoRoute(
+                  path: 'about',
+                  parentNavigatorKey: rootNavigatorKey,
+                  builder: (context, state) => ChangeNotifierProvider(
+                    create: (_) => AboutViewModel(AppInfoService())..load(),
+                    child: const AboutScreen(),
+                  ),
+                ),
                 GoRoute(
                   path: 'favorites',
                   parentNavigatorKey: rootNavigatorKey,
