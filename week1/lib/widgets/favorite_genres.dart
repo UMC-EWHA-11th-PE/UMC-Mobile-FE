@@ -11,7 +11,7 @@ class FavoriteGenres extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '선호 장르',
+          '선호하는 장르',
           style: AppTextStyles.titleMedium,
         ),
 

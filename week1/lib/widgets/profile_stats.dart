@@ -8,19 +8,24 @@ class ProfileStats extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Row(
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
         StatItem(
           label: '본 영화',
-          value: '24',
+          value: '342',
         ),
+
+        SizedBox(width: 8),
+
         StatItem(
           label: '평점',
-          value: '18',
+          value: '4.2',
         ),
+
+        SizedBox(width: 8),
+
         StatItem(
           label: '즐겨찾기',
-          value: '7',
+          value: '58',
         ),
       ],
     );

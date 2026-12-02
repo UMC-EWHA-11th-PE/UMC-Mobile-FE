@@ -22,22 +22,15 @@ class ProfileScreen extends StatelessWidget {
             children: [
               const ProfileHeader(),
 
-              const SizedBox(height: 32),
+              const SizedBox(height: 28),
 
               const ProfileStats(),
 
-              const SizedBox(height: 32),
+              const SizedBox(height: 28),
 
-              const FavoriteGenres(),
-
-              const SizedBox(height: 32),
-
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {},
-                  child: const Text('프로필 수정'),
-                ),
+              Container(
+                margin: const EdgeInsets.only(top: 4),
+                child: const FavoriteGenres(),
               ),
             ],
           ),

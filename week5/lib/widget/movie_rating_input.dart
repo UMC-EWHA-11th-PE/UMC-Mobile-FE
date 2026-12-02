@@ -6,36 +6,20 @@ class MovieRatingInput extends StatelessWidget {
     super.key,
     required this.rating,
     required this.onRatingUpdate,
+    this.enabled = true,
   });
-
   final double rating;
   final ValueChanged<double> onRatingUpdate;
-
+  final bool enabled;
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RatingBar.builder(
-          initialRating: rating,
-          minRating: 1,
-          allowHalfRating: true,
-          itemCount: 5,
-          itemSize: 40,
-          itemBuilder: (context, index) {
-            return const Icon(Icons.star);
-          },
-          onRatingUpdate: onRatingUpdate,
-        ),
-
-        const SizedBox(height: 12),
-
-        Text(
-          rating == 0
-              ? '평점을 선택해주세요'
-              : '$rating점',
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => RatingBar.builder(
+    initialRating: rating,
+    minRating: 1,
+    allowHalfRating: false,
+    ignoreGestures: !enabled,
+    itemCount: 5,
+    itemSize: 36,
+    itemBuilder: (_, index) => const Icon(Icons.star, color: Color(0xFF6D50B4)),
+    onRatingUpdate: onRatingUpdate,
+  );
 }

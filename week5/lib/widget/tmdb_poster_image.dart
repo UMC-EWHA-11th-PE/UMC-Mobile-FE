@@ -14,14 +14,12 @@ class TmdbPosterImage extends StatelessWidget {
   final double height;
   final BoxFit fit;
 
-  static const _baseUrl =
-      'https://image.tmdb.org/t/p';
+  static const _baseUrl = 'https://image.tmdb.org/t/p';
 
   static const _size = 'w500';
 
   String? get _imageUrl {
-    if (posterPath == null ||
-        posterPath!.isEmpty) {
+    if (posterPath == null || posterPath!.isEmpty) {
       return null;
     }
 
@@ -41,8 +39,7 @@ class TmdbPosterImage extends StatelessWidget {
       width: width,
       height: height,
       fit: fit,
-      errorBuilder: (_, __, ___) =>
-          _placeholder(),
+      errorBuilder: (_, _, _) => _placeholder(),
     );
   }
 
@@ -52,9 +49,7 @@ class TmdbPosterImage extends StatelessWidget {
       height: height,
       color: Colors.grey.shade200,
       alignment: Alignment.center,
-      child: const Icon(
-        Icons.image_not_supported_outlined,
-      ),
+      child: const Icon(Icons.image_not_supported_outlined),
     );
   }
 }

@@ -37,7 +37,7 @@ class StartScreen extends StatelessWidget {
 
               // 설명
               Text(
-                'MovieLog와 함께 나만의 영화 기록을 만들어보세요.',
+                '보고싶은 영화부터 나만의 평점까지\n한곳에서 관리해요',
                 textAlign: TextAlign.center,
                 style: AppTextStyles.bodyMedium,
               ),

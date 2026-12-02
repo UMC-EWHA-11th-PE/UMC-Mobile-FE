@@ -9,10 +9,12 @@ class ProfileHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const CircleAvatar(
-          radius: 48,
-          backgroundImage: AssetImage(
+        ClipOval(
+          child: Image.asset(
             'assets/images/profile/profile_movielog.jpg',
+            width: 96,
+            height: 96,
+            fit: BoxFit.cover,
           ),
         ),
 
@@ -26,9 +28,16 @@ class ProfileHeader extends StatelessWidget {
         const SizedBox(height: 8),
 
         Text(
-          '좋아하는 영화를 기록하고 있어요',
+          '매주 주말엔 영화관으로 출근하는 프로 관람러.\n좋은 영화를 보고 기록하는 것을 좋아합니다.',
           style: AppTextStyles.bodyMedium,
           textAlign: TextAlign.center,
+        ),
+
+        const SizedBox(height: 20),
+
+        OutlinedButton(
+          onPressed: () {},
+          child: const Text('프로필 수정'),
         ),
       ],
     );

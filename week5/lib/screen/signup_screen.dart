@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../view_models/learning_member_session.dart';
+import '../view_models/sign_up_view_model.dart';
+import '../widget/movielog_button.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -10,507 +14,221 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
-  final nicknameController = TextEditingController();
-  final emailController = TextEditingController();
-  final passwordController = TextEditingController();
+  final _form = GlobalKey<FormState>();
+  final _nickname = TextEditingController();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  bool _agreed = false;
 
-  final nicknameFocusNode = FocusNode();
-  final emailFocusNode = FocusNode();
-  final passwordFocusNode = FocusNode();
-
-  final formKey = GlobalKey<FormState>();
-
-  bool agreedToTerms = false;
-
-  // 이메일 형식 검사
-  bool isValidEmail(String email) {
-    return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
+  String? _validateEmail(String value) {
+    final email = value.trim();
+    if (email.isEmpty) return '이메일을 입력해 주세요.';
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+      return '올바른 이메일 형식이 아닙니다.';
+    }
+    return null;
   }
 
-  // 닉네임 유효성 검사
-  bool get isNicknameValid {
-    return nicknameController.text.trim().length >= 2;
-  }
+  Future<void> _submit(SignUpViewModel vm) async {
+    if (!(_form.currentState?.validate() ?? false)) return;
+    FocusScope.of(context).unfocus();
 
-  // 이메일 유효성 검사
-  bool get isEmailValid {
-    return isValidEmail(emailController.text.trim());
-  }
+    await vm.submit();
+    if (!mounted) return;
 
-  // 비밀번호 유효성 검사
-  bool get isPasswordValid {
-    return passwordController.text.length >= 8;
-  }
-
-  // 닉네임에 입력값이 있는지 확인
-  bool get hasNicknameInput {
-    return nicknameController.text.trim().isNotEmpty;
-  }
-
-  // 이메일에 입력값이 있는지 확인
-  bool get hasEmailInput {
-    return emailController.text.trim().isNotEmpty;
-  }
-
-  // 비밀번호에 입력값이 있는지 확인
-  bool get hasPasswordInput {
-    return passwordController.text.isNotEmpty;
-  }
-
-  //약관 동의 확인
-  bool get isFormValid {
-    return isNicknameValid && isEmailValid && isPasswordValid && agreedToTerms;
+    final memberId = vm.createdMemberId;
+    if (vm.submitStatus == SubmitStatus.success && memberId != null) {
+      context.read<LearningMemberSession>().setMemberId(memberId, _email.text);
+      _password.clear();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('회원가입을 완료했습니다. 로그인해 주세요.')),
+      );
+      context.go('/login');
+    } else if (vm.snackbarMessage case final message?) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    }
   }
 
   @override
   void dispose() {
-    nicknameController.dispose();
-    emailController.dispose();
-    passwordController.dispose();
-
-    nicknameFocusNode.dispose();
-    emailFocusNode.dispose();
-    passwordFocusNode.dispose();
-
+    _nickname.dispose();
+    _email.dispose();
+    _password.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+    final vm = context.watch<SignUpViewModel>();
+
+    return PopScope(
+      canPop: !vm.submitting,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('회원가입'),
+          centerTitle: true,
+          leading: IconButton(
+            onPressed: vm.submitting ? null : () => context.go('/login'),
+            icon: const Icon(Icons.arrow_back),
+          ),
+        ),
+        body: SafeArea(
           child: Form(
-            key: formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            key: _form,
+            child: ListView(
+              padding: const EdgeInsets.all(24),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               children: [
-                // 상단 뒤로가기 + 회원가입
-                Row(
-                  children: [
-                    IconButton(
-                      onPressed: () {
-                        context.go('/start');
-                      },
-                      icon: const Icon(Icons.arrow_back, size: 28),
-                    ),
-                    const Expanded(
-                      child: Text(
-                        '회원가입',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF6D50B4),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 48),
-                  ],
-                ),
-
-                const SizedBox(height: 60),
-
-                // 안내 문구
-                const Text(
+                const SizedBox(height: 36),
+                Text(
                   '환영합니다!',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
-
-                const SizedBox(height: 6),
-
+                const SizedBox(height: 8),
                 const Text(
-                  '간단한 정보만 입력하고 시작해보세요.',
+                  '간단한 정보만 입력하고 시작해 보세요.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 16, color: Color(0xFF555555)),
                 ),
-
-                const SizedBox(height: 60),
-
-                // =========================
-                // 닉네임
-                // =========================
-                const Text(
-                  '닉네임',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-
-                const SizedBox(height: 8),
-
-                TextFormField(
-                  controller: nicknameController,
-                  focusNode: nicknameFocusNode,
-                  textInputAction: TextInputAction.next,
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
-
-                  decoration: InputDecoration(
-                    hintText: '닉네임을 입력해주세요',
-
-                    // 정상 → 보라색 체크
-                    // 오류 → 빨간 error.svg
-                    // 입력 전 → 아이콘 없음
-                    suffixIcon: isNicknameValid
-                        ? const Icon(
-                            Icons.check_circle,
-                            color: Color(0xFF6D50B4),
-                          )
-                        : hasNicknameInput
-                        ? Padding(
-                            padding: const EdgeInsets.all(14),
-                            child: SvgPicture.asset(
-                              'assets/icons/error.svg',
-                              width: 20,
-                              height: 20,
-                              colorFilter: const ColorFilter.mode(
-                                Colors.red,
-                                BlendMode.srcIn,
-                              ),
-                            ),
-                          )
-                        : null,
-
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFD0CCD4)),
-                    ),
-
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(
-                        color: Color(0xFF6D50B4),
-                        width: 1.5,
-                      ),
-                    ),
-
-                    // 오류일 때 빨간 테두리
-                    errorBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Colors.red),
-                    ),
-
-                    // 오류 상태에서 입력 중일 때도 빨간 테두리
-                    focusedErrorBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(
-                        color: Colors.red,
-                        width: 1.5,
-                      ),
-                    ),
-                  ),
-
-                  validator: (value) {
-                    final nickname = value?.trim() ?? '';
-
-                    if (nickname.isEmpty) {
-                      return '닉네임을 입력해주세요.';
-                    }
-
-                    if (nickname.length < 2) {
-                      return '닉네임은 2자 이상이어야 합니다.';
-                    }
-
-                    return null;
-                  },
-
-                  onChanged: (_) {
-                    setState(() {});
-                  },
-
-                  onFieldSubmitted: (_) {
-                    emailFocusNode.requestFocus();
-                  },
-                ),
-
-                const SizedBox(height: 28),
-
-                // =========================
-                // 이메일
-                // =========================
-                const Text(
-                  '이메일',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-
-                const SizedBox(height: 8),
-
-                TextFormField(
-                  controller: emailController,
-                  focusNode: emailFocusNode,
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
-
-                  decoration: InputDecoration(
-                    hintText: '이메일 주소를 입력해주세요',
-
-                    // 정상 → 보라색 체크
-                    // 오류 → 빨간 error.svg
-                    suffixIcon: isEmailValid
-                        ? const Icon(
-                            Icons.check_circle,
-                            color: Color(0xFF6D50B4),
-                          )
-                        : hasEmailInput
-                        ? Padding(
-                            padding: const EdgeInsets.all(14),
-                            child: SvgPicture.asset(
-                              'assets/icons/error.svg',
-                              width: 20,
-                              height: 20,
-                              colorFilter: const ColorFilter.mode(
-                                Colors.red,
-                                BlendMode.srcIn,
-                              ),
-                            ),
-                          )
-                        : null,
-
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFD0CCD4)),
-                    ),
-
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(
-                        color: Color(0xFF6D50B4),
-                        width: 1.5,
-                      ),
-                    ),
-
-                    // 오류일 때 빨간 테두리
-                    errorBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Colors.red),
-                    ),
-
-                    focusedErrorBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(
-                        color: Colors.red,
-                        width: 1.5,
-                      ),
-                    ),
-                  ),
-
-                  validator: (value) {
-                    final email = value?.trim() ?? '';
-
-                    if (email.isEmpty) {
-                      return '이메일을 입력해주세요.';
-                    }
-
-                    if (!isValidEmail(email)) {
-                      return '올바른 이메일 형식이 아닙니다.';
-                    }
-
-                    return null;
-                  },
-
-                  onChanged: (_) {
-                    setState(() {});
-                  },
-
-                  onFieldSubmitted: (_) {
-                    passwordFocusNode.requestFocus();
-                  },
-                ),
-
-                const SizedBox(height: 28),
-
-                // =========================
-                // 비밀번호
-                // =========================
-                const Text(
-                  '비밀번호',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-
-                const SizedBox(height: 8),
-
-                TextFormField(
-                  controller: passwordController,
-                  focusNode: passwordFocusNode,
-                  obscureText: true,
-                  textInputAction: TextInputAction.done,
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
-
-                  decoration: InputDecoration(
-                    hintText: '비밀번호를 입력해주세요',
-
-                    // 정상 → 보라색 체크
-                    // 오류 → 빨간 error.svg
-                    suffixIcon: isPasswordValid
-                        ? const Icon(
-                            Icons.check_circle,
-                            color: Color(0xFF6D50B4),
-                          )
-                        : hasPasswordInput
-                        ? Padding(
-                            padding: const EdgeInsets.all(14),
-                            child: SvgPicture.asset(
-                              'assets/icons/error.svg',
-                              width: 20,
-                              height: 20,
-                              colorFilter: const ColorFilter.mode(
-                                Colors.red,
-                                BlendMode.srcIn,
-                              ),
-                            ),
-                          )
-                        : null,
-
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFD0CCD4)),
-                    ),
-
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(
-                        color: Color(0xFF6D50B4),
-                        width: 1.5,
-                      ),
-                    ),
-
-                    // 오류일 때 빨간 테두리
-                    errorBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Colors.red),
-                    ),
-
-                    focusedErrorBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(
-                        color: Colors.red,
-                        width: 1.5,
-                      ),
-                    ),
-                  ),
-
-                  validator: (value) {
-                    final password = value ?? '';
-
-                    if (password.isEmpty) {
-                      return '비밀번호를 입력해주세요.';
-                    }
-
-                    if (password.length < 8) {
-                      return '비밀번호는 8자 이상이어야 합니다.';
-                    }
-
-                    return null;
-                  },
-
-                  onChanged: (_) {
-                    setState(() {});
-                  },
-
-                  onFieldSubmitted: (_) {
-                    FocusScope.of(context).unfocus();
-                  },
-                ),
-                const SizedBox(height: 180),
-
-                Row(
-                  children: [
-                    Checkbox(
-                      value: agreedToTerms,
-                      onChanged: (value) {
-                        setState(() {
-                          agreedToTerms = value ?? false;
-                        });
-                      },
-                      activeColor: const Color(0xFF6D50B4),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                    const Text(
-                      '필수 약관에 동의합니다',
-                      style: TextStyle(fontSize: 16, color: Color(0xFF333333)),
-                    ),
-                  ],
+                const SizedBox(height: 40),
+                _checkField(
+                  label: '닉네임',
+                  controller: _nickname,
+                  validate: SignUpViewModel.validateNickname,
+                  onChanged: vm.nicknameChanged,
+                  onCheck: vm.checkNickname,
+                  checking: vm.checkingNickname,
+                  available: vm.nicknameAvailable,
+                  message: vm.nicknameMessage,
+                  submitting: vm.submitting,
                 ),
                 const SizedBox(height: 20),
-                SizedBox(
-                  height: 56,
-                  child: ElevatedButton(
-                    onPressed: isFormValid
-                        ? () {
-                            final isValid =
-                                formKey.currentState?.validate() ?? false;
-
-                            if (isValid) {
-                              FocusScope.of(context).unfocus();
-
-                              context.go('/home');
-                            }
-                          }
-                        : null,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6D50B4),
-                      disabledBackgroundColor: const Color(0xFFD1C5E2),
-                      foregroundColor: Colors.white,
-                      disabledForegroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    child: const Text(
-                      '가입하기',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                _checkField(
+                  label: '이메일',
+                  controller: _email,
+                  validate: _validateEmail,
+                  onChanged: vm.emailChanged,
+                  onCheck: vm.checkEmail,
+                  checking: vm.checkingEmail,
+                  available: vm.emailAvailable,
+                  message: vm.emailMessage,
+                  submitting: vm.submitting,
+                  keyboardType: TextInputType.emailAddress,
+                ),
+                const SizedBox(height: 20),
+                TextFormField(
+                  controller: _password,
+                  enabled: !vm.submitting,
+                  obscureText: true,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  validator: (value) =>
+                      SignUpViewModel.validatePassword(value ?? ''),
+                  onChanged: vm.passwordChanged,
+                  decoration: InputDecoration(
+                    labelText: '비밀번호',
+                    errorText: vm.passwordErrorText,
+                    border: const OutlineInputBorder(),
                   ),
                 ),
-                const SizedBox(height: 38),
+                const SizedBox(height: 32),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('필수 약관에 동의합니다'),
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: _agreed,
+                  onChanged: vm.submitting
+                      ? null
+                      : (value) {
+                          final agreed = value ?? false;
+                          setState(() => _agreed = agreed);
+                          vm.agreeChanged(agreed);
+                        },
+                ),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: vm.canSubmit && !vm.submitting
+                      ? () => _submit(vm)
+                      : null,
+                  child: Text(vm.submitting ? '가입 중…' : '가입하기'),
+                ),
+                const SizedBox(height: 24),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
-                      '이미 계정이 있나요? ',
-                      style: TextStyle(fontSize: 16, color: Color(0xFF555555)),
-                    ),
-                    GestureDetector(
-                      onTap: () {
-                        // 이후 로그인 화면으로 이동
-                      },
-                      child: const Text(
-                        '로그인',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF6D50B4),
-                        ),
-                      ),
+                    const Text('이미 계정이 있나요?'),
+                    TextButton(
+                      onPressed:
+                          vm.submitting ? null : () => context.go('/login'),
+                      child: const Text('로그인'),
                     ),
                   ],
                 ),
-                const SizedBox(height: 30),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _checkField({
+    required String label,
+    required TextEditingController controller,
+    required String? Function(String) validate,
+    required ValueChanged<String> onChanged,
+    required VoidCallback onCheck,
+    required bool checking,
+    required bool? available,
+    required String? message,
+    required bool submitting,
+    TextInputType? keyboardType,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: TextFormField(
+                controller: controller,
+                enabled: !submitting,
+                keyboardType: keyboardType,
+                textInputAction: TextInputAction.next,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                validator: (value) => validate(value ?? ''),
+                onChanged: onChanged,
+                decoration: InputDecoration(
+                  labelText: label,
+                  border: const OutlineInputBorder(),
+                  suffixIcon: available == true
+                      ? const Icon(Icons.check_circle, color: Color(0xFF6750A4))
+                      : null,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            MovieLogButton(
+              label: '중복 확인',
+              isLoading: checking,
+              onPressed: submitting || checking || validate(controller.text) != null
+                  ? null
+                  : onCheck,
+            ),
+          ],
+        ),
+        if (checking)
+          Text('$label 사용 가능 여부를 확인 중입니다.')
+        else if (message != null)
+          Text(
+            message,
+            style: TextStyle(
+              color: available == true ? Colors.green : Colors.red,
+            ),
+          ),
+      ],
     );
   }
 }

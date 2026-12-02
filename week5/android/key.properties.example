@@ -1,0 +1,4 @@
+storeFile=upload-keystore.jks
+storePassword=asqw3735
+keyAlias=upload
+keyPassword=asqw3735
