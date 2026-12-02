@@ -21,8 +21,9 @@ class MovieLogLoggingInterceptor extends Interceptor {
       '[MovieLog 요청] ${options.method} ${options.uri.path}'
       ' / Authorization: ${hasAuth ? 'Bearer ***' : '없음'}',
     );
-    if (options.data != null)
+    if (options.data != null) {
       debugPrint('[MovieLog 요청 Body] ${_maskBody(options.data)}');
+    }
     handler.next(options);
   }
 
