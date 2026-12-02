@@ -8,6 +8,7 @@ import '../theme/app_text_styles.dart';
 import '../view_models/auth_view_model.dart';
 import '../widgets/movielog_button.dart';
 import '../widgets/stat_item.dart';
+import 'about_screen.dart';
 
 /// 마이페이지: GET me로 받은 이메일·닉네임·가입일을 표시하고,
 /// 앱바 오른쪽 로그아웃, 프로필 수정 진입을 제공합니다.
@@ -26,6 +27,13 @@ class ProfileScreen extends StatelessWidget {
         centerTitle: false,
         title: const Text('내 프로필', style: AppTextStyles.titleLarge),
         actions: [
+          // 10주차: 앱 정보 진입점. 로그아웃 버튼 왼쪽에 둡니다.
+          IconButton(
+            tooltip: '앱 정보',
+            color: AppColors.violet,
+            icon: const Icon(Icons.info_outline),
+            onPressed: () => context.push(AboutScreen.routePath),
+          ),
           TextButton(
             onPressed: auth.storageCleanupInProgress
                 ? null
